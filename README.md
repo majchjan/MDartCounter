@@ -117,21 +117,6 @@ signed with the same key.
 
 Other SDK versions can be used via `BUILD_TOOLS_VERSION=34.0.0 PLATFORM=android-34 scripts/build.sh`.
 
-**Releasing**
-
-Releases are automatic. To publish a new version, bump both values in
-`AndroidManifest.xml` and push to `main`:
-
-```xml
-android:versionCode="3"         <!-- +1 for every release -->
-android:versionName="1.1.0"     <!-- becomes the tag v1.1.0 -->
-```
-
-GitHub Actions then runs the tests, builds the APK signed with the release key and
-publishes it as `MDartCounter-v1.1.0.apk` on the Releases page. Pushes that don't change
-`versionName` don't create a release. The release key is stored in repository secrets;
-see the top of [.github/workflows/release.yml](.github/workflows/release.yml).
-
 ### Project structure
 
 ```
@@ -157,11 +142,6 @@ scripts/
 ```
 
 To add or change a translation, look for `t("English", "Polski")` calls in the code.
-
-## 🤝 Contributing
-
-Bug reports and ideas are welcome in [Issues](../../issues). Pull requests too: please
-run `scripts/test.sh` before sending one.
 
 ## 📄 License
 
