@@ -1,35 +1,55 @@
-# Gradle files
-.gradle/
+# ---- Build output
 build/
-.kotlin/
+bin/
+gen/
+out/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.idsig
 
-# Local configuration file (sdk path, etc)
+# ---- Signing keys - NEVER commit these
+keystore/
+*.keystore
+*.jks
+*.p12
+*.pem
+keystore.properties
+signing.env
+
+# ---- Local configuration
 local.properties
+.env
+.env.*
 
-# Log/OS Files
-*.log
-
-# Android Studio generated files and folders
+# ---- Android Studio / Gradle (in case someone opens the project there)
+.gradle/
+.idea/
+*.iml
 captures/
 .externalNativeBuild/
 .cxx/
-*.aab
-*.apk
-output-metadata.json
 
-# IntelliJ
-*.iml
-.idea/
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
+# ---- VS Code: share recommended extensions, keep personal settings local
+.vscode/*
+!.vscode/extensions.json
 
-# Keystore files
-*.jks
-*.keystore
+# ---- Eclipse / Java language server metadata
+.classpath
+.project
+.settings/
+.factorypath
 
-# Google Services (e.g. APIs or Firebase)
-google-services.json
+# ---- Logs, screenshots pulled from devices, temporary files
+*.log
+logcat*.txt
+*.tmp
+*.swp
+*~
 
-# Android Profiling
-*.hprof
+# ---- OS files
+.DS_Store
+Thumbs.db
+desktop.ini

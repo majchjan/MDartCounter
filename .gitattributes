@@ -1,0 +1,10 @@
+# Normalise line endings; shell scripts must keep LF to run on Linux/macOS.
+* text=auto
+*.sh text eol=lf
+*.java text eol=lf
+*.xml text eol=lf
+*.md text eol=lf
+
+*.png binary
+*.jpg binary
+*.apk binary

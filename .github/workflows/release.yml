@@ -1,0 +1,96 @@
+# Builds a signed APK and publishes a GitHub release whenever a commit on main
+# bumps android:versionName in AndroidManifest.xml (tag v<versionName> does not exist yet).
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   RELEASE_KEYSTORE_BASE64    release keystore, base64 encoded (base64 -w0 release.jks)
+#   RELEASE_KEYSTORE_PASSWORD  keystore password
+#   RELEASE_KEY_ALIAS          key alias inside the keystore
+#   RELEASE_KEY_PASSWORD       key password (for PKCS12 keystores: same as keystore password)
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  BUILD_TOOLS_VERSION: "35.0.0"
+  PLATFORM: "android-35"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags are needed to check for existing releases
+
+      - name: Read version
+        id: version
+        run: |
+          name=$(grep -oP 'android:versionName="\K[^"]+' AndroidManifest.xml)
+          code=$(grep -oP 'android:versionCode="\K[^"]+' AndroidManifest.xml)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$name" >/dev/null; then
+            echo "Tag v$name already exists - nothing to release."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "New version $name (code $code) - releasing."
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK
+        if: steps.version.outputs.release == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        if: steps.version.outputs.release == 'true'
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "build-tools;$BUILD_TOOLS_VERSION" "platforms;$PLATFORM"
+
+      - name: Run tests
+        if: steps.version.outputs.release == 'true'
+        run: scripts/test.sh
+
+      - name: Build signed APK
+        if: steps.version.outputs.release == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret RELEASE_KEYSTORE_BASE64 is not set - see the comment at the top of this workflow."
+            exit 1
+          fi
+          export KEYSTORE="$RUNNER_TEMP/release.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          scripts/build.sh
+          rm -f "$KEYSTORE"
+          cp build/MDartCounter.apk "build/MDartCounter-v${{ steps.version.outputs.name }}.apk"
+
+      - name: Publish release
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          gh release create "v$VERSION" "build/MDartCounter-v$VERSION.apk" \
+            --target "$GITHUB_SHA" \
+            --title "MDartCounter $VERSION" \
+            --generate-notes
