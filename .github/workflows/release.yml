@@ -28,10 +28,19 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      # actions/checkout always creates a SHA-1 repository and fails on SHA-256
+      # repositories ("mismatched algorithms"), so a plain git clone is used instead:
+      # it detects the object format from the server. Full history and tags are
+      # fetched, as tags are needed to check for existing releases.
       - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # tags are needed to check for existing releases
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraHeader="Authorization: Basic $auth" \
+              clone "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          echo "Object format: $(git rev-parse --show-object-format)"
 
       - name: Read version
         id: version
@@ -88,6 +97,7 @@ jobs:
         if: steps.version.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           VERSION: ${{ steps.version.outputs.name }}
         run: |
           gh release create "v$VERSION" "build/MDartCounter-v$VERSION.apk" \
