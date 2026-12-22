@@ -1,0 +1,97 @@
+
+package pl.mdart;
+
+import android.content.Context;
+import android.media.MediaPlayer;
+import android.speech.tts.TextToSpeech;
+
+import java.util.Locale;
+
+public final class DartsAudioManager
+        implements TextToSpeech.OnInitListener {
+
+    private final Context appContext;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private MediaPlayer legPlayer;
+
+    public DartsAudioManager(Context context) {
+        appContext = context.getApplicationContext();
+        tts = new TextToSpeech(appContext, this);
+    }
+
+    @Override
+    public void onInit(int status) {
+        if (status == TextToSpeech.SUCCESS && tts != null) {
+            int result = tts.setLanguage(Locale.UK);
+            ttsReady =
+                    result != TextToSpeech.LANG_MISSING_DATA
+                    && result != TextToSpeech.LANG_NOT_SUPPORTED;
+        }
+    }
+
+    public void announceScore(int score) {
+        if (!ttsReady || tts == null) return;
+
+        String message;
+        switch (score) {
+            case 100:
+                message = "One hundred!";
+                break;
+            case 140:
+                message = "One hundred and forty!";
+                break;
+            case 180:
+                message = "One hundred and eighty!";
+                break;
+            default:
+                return;
+        }
+
+        tts.speak(
+                message,
+                TextToSpeech.QUEUE_FLUSH,
+                null,
+                "score_" + score
+        );
+    }
+
+    public void playLegWin() {
+        stopLegMusic();
+
+        legPlayer = MediaPlayer.create(
+                appContext,
+                R.raw.leg_win
+        );
+
+        if (legPlayer == null) return;
+
+        legPlayer.setOnCompletionListener(player -> {
+            player.release();
+            if (legPlayer == player) {
+                legPlayer = null;
+            }
+        });
+
+        legPlayer.start();
+    }
+
+    private void stopLegMusic() {
+        if (legPlayer != null) {
+            legPlayer.release();
+            legPlayer = null;
+        }
+    }
+
+    public void release() {
+        stopLegMusic();
+
+        if (tts != null) {
+            tts.stop();
+            tts.shutdown();
+            tts = null;
+        }
+
+        ttsReady = false;
+    }
+}
