@@ -47,6 +47,7 @@ captures/
 logcat*.txt
 *.tmp
 *.swp
+res/raw/*.mp3
 *~
 
 # ---- OS files
