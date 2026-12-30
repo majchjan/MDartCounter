@@ -17,6 +17,7 @@ import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.List;
 import java.util.Locale;
@@ -120,6 +121,8 @@ public class MainActivity extends Activity implements DartboardView.Listener {
                 return true;
             } catch (RuntimeException e) {
                 Log.w(TAG, "Could not read the saved game", e);
+                p.edit().remove("settings").remove("actions").apply();
+                Toast.makeText(this,t("Saved game was corrupted and deleted.","Zapisana gra była uszkodzona i usunięta."), Toast.LENGTH_SHORT).show();
             }
         }
         game = new Game(new Game.Settings());
