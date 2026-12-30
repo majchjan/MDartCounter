@@ -449,21 +449,25 @@ public class Game {
 
     /** Rebuilds a game from saved data. Throws on corrupted data. */
     public static Game restore(String settingsStr, String actionsStr) {
-        Game g = new Game(Settings.parse(settingsStr));
-        if (actionsStr != null && actionsStr.length() > 0) {
-            for (String t : actionsStr.split(";")) {
-                if (t.equals("N")) {
-                    g.actions.add(new Action(A_NEXT, null));
-                } else if (t.startsWith("D")) {
-                    String[] p = t.substring(1).split(":");
-                    float nx = "x".equals(p[2]) ? Float.NaN : Float.parseFloat(p[2]);
-                    float ny = "x".equals(p[3]) ? Float.NaN : Float.parseFloat(p[3]);
-                    g.actions.add(new Action(A_DART,
-                            new Dart(Integer.parseInt(p[0]), Integer.parseInt(p[1]), nx, ny)));
+        try{
+            Game g = new Game(Settings.parse(settingsStr));
+            if (actionsStr != null && actionsStr.length() > 0) {
+                for (String t : actionsStr.split(";")) {
+                    if (t.equals("N")) {
+                        g.actions.add(new Action(A_NEXT, null));
+                    } else if (t.startsWith("D")) {
+                        String[] p = t.substring(1).split(":");
+                        float nx = "x".equals(p[2]) ? Float.NaN : Float.parseFloat(p[2]);
+                        float ny = "x".equals(p[3]) ? Float.NaN : Float.parseFloat(p[3]);
+                        g.actions.add(new Action(A_DART,
+                                new Dart(Integer.parseInt(p[0]), Integer.parseInt(p[1]), nx, ny)));
+                    }
                 }
+                g.replay();
             }
-            g.replay();
+            return g;
+        } catch (Exception e){
+            throw new IllegalArgumentException("Corrupted saved game",e);
         }
-        return g;
     }
 }
