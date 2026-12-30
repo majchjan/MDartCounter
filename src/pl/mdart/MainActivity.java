@@ -299,7 +299,7 @@ public class MainActivity extends Activity implements DartboardView.Listener {
             @Override
             public void onClick(View v) {
                 cancelAutoNext();
-                if (game.isSetJustEnded()){
+                if (game.isSetJustEnded() || game.isMatchOver()){
                     audio.stopSetMusic();
                     setMusicPlaying = false;
                 }
@@ -464,7 +464,7 @@ public class MainActivity extends Activity implements DartboardView.Listener {
         int cur = game.getCurrent();
         boolean withSets = s.setsToWin > 1;
 
-        if (game.isSetJustEnded() && !setMusicPlaying && isMusicSet(game.getSetNumber())) {
+        if ((game.isSetJustEnded() || game.isMatchOver()) && !setMusicPlaying && isMusicSet(game.getSetNumber())) {
             audio.playSetWin();
             setMusicPlaying = true;
         }
@@ -700,10 +700,18 @@ public class MainActivity extends Activity implements DartboardView.Listener {
             @Override
             public void onStart(Game.Settings settings) {
                 cancelAutoNext();
+                audio.stopSetMusic();
+                setMusicPlaying = false;
                 game = new Game(settings);
                 rebuildPlayers();
                 changed();
             }
         });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        audio.release();
     }
 }
