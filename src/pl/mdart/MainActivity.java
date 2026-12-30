@@ -363,7 +363,7 @@ public class MainActivity extends Activity implements DartboardView.Listener {
             c.stats = infoLine(info, 14, Ui.TEXT, Ui.condensed, 7);
             c.avg = infoLine(info, 14, Ui.TEXT, Ui.condensed, 4);
             c.avgNoFinish = infoLine(info, 14, Ui.TEXT, Ui.condensed, 4);
-            c.last = infoLine(info, 36, Ui.TEXT_DIM, Ui.bold, 6);
+            c.last = infoLine(info, 30, Ui.TEXT_DIM, Ui.bold, 6);
             c.root.addView(info, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
             c.score = Ui.text(this, 62, Ui.TEXT, Ui.condensed);
