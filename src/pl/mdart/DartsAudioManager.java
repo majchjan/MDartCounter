@@ -13,7 +13,7 @@ public final class DartsAudioManager
     private final Context appContext;
     private TextToSpeech tts;
     private boolean ttsReady = false;
-    private MediaPlayer legPlayer;
+    private MediaPlayer setPlayer;
 
     public DartsAudioManager(Context context) {
         appContext = context.getApplicationContext();
@@ -56,35 +56,38 @@ public final class DartsAudioManager
         );
     }
 
-    public void playLegWin() {
-        stopLegMusic();
+    public void playSetWin() {
+        stopSetMusic();
 
-        legPlayer = MediaPlayer.create(
+        setPlayer = MediaPlayer.create(
                 appContext,
-                R.raw.leg_win
+                R.raw.set_win
         );
 
-        if (legPlayer == null) return;
+        if (setPlayer == null) return;
 
-        legPlayer.setOnCompletionListener(player -> {
-            player.release();
-            if (legPlayer == player) {
-                legPlayer = null;
+        setPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            @Override
+            public void onCompletion(MediaPlayer player){
+                player.release();
+                if(setPlayer == player){
+                    setPlayer = null;
+                }
             }
         });
 
-        legPlayer.start();
+        setPlayer.start();
     }
 
-    private void stopLegMusic() {
-        if (legPlayer != null) {
-            legPlayer.release();
-            legPlayer = null;
+    public void stopSetMusic() {
+        if (setPlayer != null) {
+            setPlayer.release();
+            setPlayer = null;
         }
     }
 
     public void release() {
-        stopLegMusic();
+        stopSetMusic();
 
         if (tts != null) {
             tts.stop();

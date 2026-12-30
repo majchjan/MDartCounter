@@ -61,6 +61,17 @@ public class MainActivity extends Activity implements DartboardView.Listener {
     private ScrollView historyScroll;
     private TextView missBtn, undoBtn, nextBtn;
 
+    private DartsAudioManager audio;
+    private boolean setMusicPlaying = false;
+
+    private static boolean isMusicSet(int n){
+        int[] tab = {1,2,4,5,7};
+        for (int m : tab) {
+            if(n == m) return true;
+        }
+        return false;
+    }
+
     private static class PlayerCard {
         LinearLayout root;
         TextView name, badge, stats, avg, avgNoFinish, last, score;
@@ -79,6 +90,8 @@ public class MainActivity extends Activity implements DartboardView.Listener {
         Ui.init(dm.widthPixels, dm.heightPixels);
         I18n.init(this);
 
+        audio = new DartsAudioManager(this);
+        
         boolean restored = loadGame();
         buildScreen();
         if (!restored) showNewGameDialog();
@@ -286,6 +299,10 @@ public class MainActivity extends Activity implements DartboardView.Listener {
             @Override
             public void onClick(View v) {
                 cancelAutoNext();
+                if (game.isSetJustEnded()){
+                    audio.stopSetMusic();
+                    setMusicPlaying = false;
+                }
                 if (game.isMatchOver()) {
                     showNewGameDialog();
                 } else if (game.next()) {
@@ -446,6 +463,11 @@ public class MainActivity extends Activity implements DartboardView.Listener {
         int n = game.getPlayerCount();
         int cur = game.getCurrent();
         boolean withSets = s.setsToWin > 1;
+
+        if (game.isSetJustEnded() && !setMusicPlaying && isMusicSet(game.getSetNumber())) {
+            audio.playSetWin();
+            setMusicPlaying = true;
+        }
 
         // header
         if (game.isMatchOver()) {
